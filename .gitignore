@@ -1,0 +1,37 @@
+# Gradle, Kotlin и результаты сборки
+.gradle/
+.gradle-user-home/
+.kotlin/
+build/
+out/
+*.class
+*.jar
+!/gradle/wrapper/gradle-wrapper.jar
+*.exe
+*.msi
+
+# Настройки редакторов и файлы ОС
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Локальная конфигурация и TLS
+local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+
+# Локальные скрипты, журналы и выгрузки
+__pycache__/
+*.py[cod]
+*.log
+.nodewatch-*.part
+/nodewatch-*.csv

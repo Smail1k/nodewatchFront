@@ -1,0 +1,12 @@
+{
+  "id": "47dd3342-54e0-4b2f-94ed-a0e94dd769ca",
+  "ruleId": "af76de00-7c29-56cb-ada7-9d7809ce1b76",
+  "objectId": "account:b762a8b7baf5846e5d2cbb7b3a74e538a1204cf86fa7006a36e8b8a2e72cd2cd",
+  "kind": "EVENT",
+  "state": "EVENT",
+  "severity": "WARNING",
+  "raisedAt": "2026-12-05T00:00:04Z",
+  "recoveredAt": null,
+  "reason": "FAILED_LOGINS: fixture-host\\alice",
+  "sourceEventId": "669b95f4-9d8e-4e27-a19b-4b7f95c052d5"
+}
