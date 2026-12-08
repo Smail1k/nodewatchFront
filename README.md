@@ -76,6 +76,22 @@ python3 scripts/check_core.py
 ```
 
 Установщик ожидается в `build/compose/binaries/main/exe/`.
+Если путь к проекту содержит кириллицу и `packageExe` сообщает об отсутствующем
+`runtimeImage` по искажённому пути, откройте проект через временный диск с
+ASCII-путём. Например, из корня проекта в PowerShell, если диск `W:` свободен:
+
+```powershell
+subst W: (Get-Location).Path
+if ($LASTEXITCODE -ne 0) { throw 'Не удалось подключить диск W:' }
+Push-Location W:\
+try {
+    .\gradlew.bat --no-daemon packageExe
+} finally {
+    Pop-Location
+    subst W: /d
+}
+```
+
 Упаковка настроена на включение runtime; пользователь установленного клиента
 не должен отдельно устанавливать Java. Сборка EXE выполняется на Windows.
 На Mac её не проверять как Windows-поставку. Требуется отдельная приёмка:

@@ -22,8 +22,8 @@ import java.time.format.DateTimeFormatter
 
 private val accent = Color(0xFF176B63)
 private val timeFormat = DateTimeFormatter.ofPattern("dd.MM HH:mm:ss z").withZone(ZoneId.systemDefault())
-private fun time(at: Instant) = timeFormat.format(at)
-private val screens = listOf("Обзор", "История показателей", "Журнал событий", "Оповещения", "Настройки мониторинга")
+internal fun time(at: Instant) = timeFormat.format(at)
+internal val dashboardScreens = listOf("Обзор", "История показателей", "Журнал событий", "Оповещения", "Настройки мониторинга")
 
 @Composable
 fun NodeWatch(state: ClientState) {
@@ -53,7 +53,7 @@ private fun Desktop(state: ClientState) {
             Surface(Modifier.width(218.dp).fillMaxHeight()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("NodeWatch", Modifier.padding(10.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    screens.forEachIndexed { i, title ->
+                    dashboardScreens.forEachIndexed { i, title ->
                         if (state.screen == i) Button(onClick = { state.screen = i }, modifier = Modifier.fillMaxWidth()) { Text(title) }
                         else TextButton(onClick = { state.screen = i }, modifier = Modifier.fillMaxWidth()) { Text(title) }
                     }
@@ -62,7 +62,7 @@ private fun Desktop(state: ClientState) {
                 }
             }
             Column(Modifier.weight(1f).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(screens[state.screen], style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(dashboardScreens[state.screen], style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     var expanded by remember { mutableStateOf(false) }
                     Box {
@@ -114,11 +114,16 @@ private fun Overview(state: ClientState) {
 }
 
 @Composable
-private fun Metric(title: String, value: Double?, unit: String) {
+internal fun Metric(title: String, value: Double?, unit: String, details: String? = null) {
     Card(Modifier.width(175.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(title)
-            Text(value?.let { String.format(java.util.Locale.forLanguageTag("ru"), "%.1f %s", it, unit) } ?: "Нет данных", style = MaterialTheme.typography.titleLarge)
+            val formatted = value?.let {
+                if (unit.isEmpty()) it.toInt().toString()
+                else String.format(java.util.Locale.forLanguageTag("ru"), "%.1f %s", it, unit)
+            }
+            Text(formatted ?: "Нет данных", style = MaterialTheme.typography.titleLarge)
+            details?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }

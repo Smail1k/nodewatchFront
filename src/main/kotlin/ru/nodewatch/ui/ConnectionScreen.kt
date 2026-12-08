@@ -6,11 +6,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
-import ru.nodewatch.model.Freshness
-import ru.nodewatch.model.freshness
 import ru.nodewatch.network.*
 import ru.nodewatch.state.ClientState
 import java.time.Duration
@@ -93,44 +93,42 @@ private fun LiveDashboard(api: NodeWatchApi, exiting: Boolean, onExpired: () -> 
     }
     LaunchedEffect(api) { while (isActive) { elapsed = if (received == 0L) Duration.ZERO else Duration.ofNanos(System.nanoTime() - received); delay(1000) } }
     if(destination != null) AlertDialog(onDismissRequest = { destination = null }, title = { Text("Оставить несохранённые изменения?") }, text = { Text("Черновик будет потерян при переходе или выходе.") }, confirmButton = { TextButton({ val next = destination!!; destination = null; dirty = false; if(next < 0) onLogout() else screen = next }) { Text("Продолжить") } }, dismissButton = { TextButton({ destination = null }) { Text("Остаться") } })
-    Column(Modifier.fillMaxSize().padding(32.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Обзор сервера", style = MaterialTheme.typography.headlineMedium)
-        Text("Реальное подключение · ${overview?.hostname ?: "Имя сервера неизвестно"}")
-        OutlinedButton(enabled = !exiting, onClick = { navigate(-1) }) { Text("Выйти") }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton({ navigate(0) }) { Text("Обзор") }
-            OutlinedButton({ navigate(1) }) { Text("Журнал событий") }
-            OutlinedButton({ navigate(2) }) { Text("Оповещения") }
-            OutlinedButton({ navigate(3) }) { Text("История") }
-            OutlinedButton({ navigate(4) }) { Text("Настройки") }
+    Row(Modifier.fillMaxSize()) {
+        Surface(Modifier.width(214.dp).fillMaxHeight()) {
+            Column(Modifier.padding(12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("NodeWatch", Modifier.padding(10.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                dashboardScreens.forEachIndexed { index, title ->
+                    val select = { navigate(index) }
+                    if (index == screen) {
+                        Button(select, modifier = Modifier.fillMaxWidth()) { Text(title) }
+                    } else {
+                        TextButton(select, enabled = !exiting, modifier = Modifier.fillMaxWidth()) { Text(title) }
+                    }
+                }
+                HorizontalDivider()
+                Text(overview?.hostname ?: "Сервер подключён", Modifier.padding(horizontal = 10.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                TextButton(onClick = { navigate(-1) }, enabled = !exiting) { Text("Выйти") }
+            }
         }
-        if (screen == 1) {
-            if (!exiting) LiveEvents(api, onExpired)
-            return@Column
+        Column(Modifier.weight(1f).fillMaxHeight().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(dashboardScreens[screen], style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            key(screen) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (screen == 0) {
+                        if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
+                        val value = overview
+                        if (value != null) LiveOverviewContent(value, elapsed)
+                        else if (error.isEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    } else if (!exiting) {
+                        when (screen) {
+                            1 -> LiveHistory(api, onExpired)
+                            2 -> LiveEvents(api, onExpired)
+                            3 -> LiveAlerts(api, onExpired)
+                            4 -> LiveSettingsScreen(api, onExpired) { dirty = it }
+                        }
+                    }
+                }
+            }
         }
-        if (screen == 2) {
-            if (!exiting) LiveAlerts(api, onExpired)
-            return@Column
-        }
-        if (screen == 3) {
-            if (!exiting) LiveHistory(api, onExpired)
-            return@Column
-        }
-        if (screen == 4) {
-            if (!exiting) LiveSettingsScreen(api, onExpired) { dirty = it }
-            return@Column
-        }
-        Text(error)
-        val value = overview
-        if (value == null) Text("Измерения ещё не получены") else {
-            val status = freshness(value.measuredAt, value.serverTime.plus(elapsed))
-            Text(when (status) { Freshness.CURRENT -> "Данные актуальны"; Freshness.STALE -> "Нет актуальных данных"; Freshness.MISSING -> "Нет подтверждённых измерений" })
-            Text("CPU: ${value.cpu?.let { "$it %" } ?: "Нет данных"}")
-            Text("RAM: ${value.ram?.let { "$it %" } ?: "Нет данных"}")
-            Text("Активных оповещений: ${value.activeAlerts} (на момент получения обзора)")
-            Text("Измерение: ${value.measuredAt ?: "Неизвестно"}")
-            LiveObjects(value, elapsed)
-        }
-
     }
 }

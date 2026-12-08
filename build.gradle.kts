@@ -22,7 +22,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Exe)
             packageName = "NodeWatch"
-            packageVersion = "0.1.0"
+            packageVersion = "0.1.3"
             modules("java.desktop", "java.logging", "java.net.http", "jdk.crypto.ec")
             windows { menuGroup = "NodeWatch"; shortcut = true; perUserInstall = true }
         }
