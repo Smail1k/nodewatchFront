@@ -1,4 +1,4 @@
-# Windows: сборка и приёмка (план, не результаты)
+# Сборка и приёмка клиента на Windows
 
 Сборочная машина: Windows, полный JDK21, WiX для jpackage, доступ к Gradle/Maven.
 Из PowerShell: `./scripts/windows/build-client.ps1`. Скрипт выполняет clean/test/packageExe,
@@ -29,5 +29,4 @@ Runtime включает java.desktop/logging/net.http/jdk.crypto.ec; остал
    Windows Server; версия Windows Server пока не утверждена.
 
 Каждую проверку помечать PASS/FAIL/NOT RUN с версией/временем и шагами. Сохранять
-снимки без секретов, версии, пример CSV и фактические команды в docs/PROGRESS.md.
-Данный файл не подтверждает ни одного из перечисленных испытаний.
+снимки без секретов, версии, пример CSV и фактические команды в локальном журнале испытаний.
